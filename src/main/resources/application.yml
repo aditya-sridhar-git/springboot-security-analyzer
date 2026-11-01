@@ -93,6 +93,14 @@ cloudsec:
       sensitive-ports: [22, 3389, 3306, 5432, 6379, 27017, 9200]
       wildcard-cidrs: ["0.0.0.0/0", "::/0"]
 
+  aws:
+    enabled: ${CLOUDSEC_AWS_ENABLED:false}
+    region: ${AWS_REGION:us-east-1}
+    mode: ${CLOUDSEC_AWS_MODE:LOOKUP}
+    poll-interval: ${CLOUDSEC_AWS_POLL_INTERVAL:30s}
+    initial-lookback: ${CLOUDSEC_AWS_LOOKBACK:15m}
+    queue-url: ${CLOUDSEC_AWS_QUEUE_URL:}
+
   simulator:
     enabled: ${SIMULATOR_ENABLED:true}
     events-per-second: ${SIMULATOR_EPS:6}
