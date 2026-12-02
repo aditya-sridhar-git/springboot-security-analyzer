@@ -40,8 +40,13 @@ Needs only `cloudtrail:LookupEvents`.
 
 ```bash
 export AWS_REGION=us-east-1 AWS_PROFILE=my-profile
-SIMULATOR_ENABLED=false CLOUDSEC_AWS_ENABLED=true java -jar target/cloud-security-analyzer-1.0.0.jar
+java -jar target/cloud-security-analyzer-1.0.0.jar --spring.profiles.active=aws
 ```
+
+The `aws` profile turns the simulator off and the ingest on. The first start backfills CloudTrail's
+full 90 days (`CLOUDSEC_AWS_LOOKBACK`); the read position is then checkpointed in PostgreSQL per
+account and region, so later starts resume where the last one stopped instead of raising the same
+alerts again. The analyzer's own `LookupEvents` polls are filtered out of the feed.
 
 **Production (`S3_SQS`)**: a multi-region trail delivers to S3, bucket `ObjectCreated` notifications
 (prefix `AWSLogs/`) go to an SQS queue, and the analyzer reads each file. Needs `s3:GetObject` on the

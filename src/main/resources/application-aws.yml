@@ -1,0 +1,10 @@
+# Real CloudTrail instead of the simulator: run with --spring.profiles.active=aws.
+# Credentials still come only from the AWS default provider chain (AWS_PROFILE, env keys, SSO, role).
+cloudsec:
+  simulator:
+    enabled: false
+  aws:
+    enabled: true
+    # The first start reads back CloudTrail's full 90-day history; later starts resume from the
+    # checkpoint stored in PostgreSQL.
+    initial-lookback: ${CLOUDSEC_AWS_LOOKBACK:90d}

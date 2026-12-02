@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -133,10 +134,20 @@ public class AlertService {
                 });
     }
 
+    /**
+     * Recent alerts from the Redis hot cache, or from PostgreSQL when the cache is empty, e.g. after
+     * Redis was recreated while the alerts (and the ingest checkpoint) survived.
+     */
     public List<AlertView> recentFromCache(int limit) {
-        return state.recent(RECENT_ALERTS_KEY, limit).stream()
+        List<AlertView> cached = state.recent(RECENT_ALERTS_KEY, limit).stream()
                 .map(json -> readJson(json, AlertView.class))
                 .flatMap(Optional::stream)
+                .toList();
+        if (!cached.isEmpty()) {
+            return cached;
+        }
+        return repository.findByOrderByDetectedAtDesc(PageRequest.of(0, limit)).stream()
+                .map(alert -> AlertView.of(alert, objectMapper))
                 .toList();
     }
 
