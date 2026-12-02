@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { clockTime, evidenceValue, humanizeKey } from '../format';
 import type { AlertStatus, AlertView } from '../types';
+import { ShieldIcon } from './icons';
 
 interface Props {
   alert: AlertView;
@@ -14,6 +15,13 @@ const TRIAGE: Array<[string, AlertStatus]> = [
   ['Resolve', 'RESOLVED'],
   ['Mark false positive', 'FALSE_POSITIVE'],
 ];
+
+const STATUS_LABEL: Record<AlertStatus, string> = {
+  OPEN: 'OPEN',
+  ACKNOWLEDGED: 'ACKNOWLEDGED',
+  RESOLVED: 'RESOLVED',
+  FALSE_POSITIVE: 'FALSE POSITIVE',
+};
 
 const FLASH_MS = 2000;
 
@@ -43,15 +51,6 @@ export function AlertStrip({ alert, isFresh, onSettled, onStatusChange }: Props)
     }
   };
 
-  const meta = [
-    alert.severity,
-    clockTime(alert.detectedAt),
-    alert.ruleId,
-    alert.region ?? 'global',
-    alert.sourceIp ?? 'no source ip',
-    alert.mitreTechnique ?? '',
-  ];
-
   const evidence = Object.entries(alert.evidence ?? {});
 
   return (
@@ -62,15 +61,26 @@ export function AlertStrip({ alert, isFresh, onSettled, onStatusChange }: Props)
     >
       <div className="keel" />
 
+      <div className="strip-icon" aria-hidden="true">
+        <ShieldIcon width={22} height={22} />
+      </div>
+
       <div className="strip-body">
+        <div className="strip-heading">
+          <h3 className="strip-title">{alert.title}</h3>
+          <span className="status-badge" data-status={alert.status}>
+            {STATUS_LABEL[alert.status]}
+          </span>
+        </div>
+
         <p className="strip-line">
-          {meta.filter(Boolean).map((part, index) => (
-            <span key={part} className={index === 0 ? 'sev' : undefined}>
-              {part}
-            </span>
-          ))}
+          <span className="sev">{alert.severity}</span>
+          <span>Detected {clockTime(alert.detectedAt)}</span>
+          <span className="mono">{alert.ruleId}</span>
+          <span>{alert.region ?? 'global'}</span>
+          <span>{alert.sourceIp ?? 'no source ip'}</span>
+          {alert.mitreTechnique && <span>{alert.mitreTechnique}</span>}
         </p>
-        <h3 className="strip-title">{alert.title}</h3>
 
         <details>
           <summary>Why this fired</summary>

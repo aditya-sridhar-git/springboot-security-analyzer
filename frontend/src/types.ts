@@ -84,6 +84,20 @@ export interface Scenario {
   description: string;
 }
 
+export interface RuleInfo {
+  id: string;
+  name: string;
+  severity: Severity;
+  mitreTechnique: string;
+  suppressionWindowSeconds: number;
+}
+
+/** The top-level destinations in the dashboard shell. */
+export type DashboardView = 'overview' | 'board' | 'analytics' | 'rules' | 'tape';
+
+/** The two panes shown beneath the hero on the overview page. */
+export type OverviewTab = 'alerts' | 'analytics';
+
 /** Frames pushed by DashboardSocketHandler. */
 export type SocketFrame =
   | { type: 'alert'; data: AlertView }

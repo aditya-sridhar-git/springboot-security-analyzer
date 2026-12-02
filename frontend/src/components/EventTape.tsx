@@ -15,8 +15,11 @@ function detailOf(event: EventView): string {
 /** The raw audit stream as it arrives, unfiltered. */
 export function EventTape({ events }: Props) {
   return (
-    <section className="tape" aria-labelledby="tape-heading">
-      <h2 id="tape-heading">Event tape</h2>
+    <section className="tape panel" aria-labelledby="tape-heading">
+      <div className="tape-head">
+        <h2 id="tape-heading">Event tape</h2>
+        <span className="tape-count">{events.length} recent</span>
+      </div>
       <ol aria-live="off">
         {events.map((event) => (
           <li key={event.eventId} data-outcome={event.outcome}>

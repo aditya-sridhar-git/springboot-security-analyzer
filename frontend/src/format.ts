@@ -1,4 +1,11 @@
 const NUMBER = new Intl.NumberFormat('en-US');
+const DATE_TIME = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
 const BYTE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB'] as const;
 
 export function count(value: number | null | undefined): string {
@@ -13,6 +20,12 @@ export function clockTime(iso?: string | null): string {
   }
   const hundredths = String(Math.floor(date.getMilliseconds() / 10)).padStart(2, '0');
   return `${date.toLocaleTimeString('en-GB', { hour12: false })}.${hundredths}`;
+}
+
+/** Long-form date and time for the dashboard hero, e.g. "Oct 29, 2026, 12:00 PM". */
+export function dateTime(epochSecond: number): string {
+  const date = new Date(epochSecond * 1000);
+  return Number.isNaN(date.getTime()) ? '—' : DATE_TIME.format(date);
 }
 
 export function bytes(value: number): string {

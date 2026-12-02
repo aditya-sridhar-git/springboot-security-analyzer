@@ -26,9 +26,12 @@ export function ThreatBoard({ alerts, freshAlertIds, error, onSettled, onStatusC
   );
 
   return (
-    <section className="board" aria-labelledby="board-heading">
+    <section className="board panel" aria-labelledby="board-heading">
       <div className="board-head">
-        <h2 id="board-heading">Threat board</h2>
+        <div className="board-heading">
+          <h2 id="board-heading">Threat board</h2>
+          <span className="board-count">{visible.length} visible</span>
+        </div>
         <div className="filters" role="group" aria-label="Filter alerts by severity">
           {FILTERS.map(([value, label]) => (
             <button
