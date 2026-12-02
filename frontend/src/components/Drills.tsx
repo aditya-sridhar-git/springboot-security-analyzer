@@ -55,7 +55,7 @@ export function Drills() {
   };
 
   return (
-    <section className="drills" aria-labelledby="drills-heading">
+    <section className="drills panel" id="drills" aria-labelledby="drills-heading">
       <div className="drills-head">
         <h2 id="drills-heading">Run a drill</h2>
         <p>

@@ -1,7 +1,9 @@
 package com.cloudsec.service;
 
+import com.cloudsec.config.AwsProperties;
 import com.cloudsec.config.SimulatorProperties;
 import com.cloudsec.engine.DetectionEngine;
+import com.cloudsec.ingest.aws.CloudTrailPublisher;
 import com.cloudsec.model.AlertStatus;
 import com.cloudsec.repository.AuditEventRepository;
 import com.cloudsec.repository.SecurityAlertRepository;
@@ -20,6 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -49,6 +52,8 @@ public class DashboardStatsService {
     private final DashboardSocketHandler socket;
     private final DetectionEngine engine;
     private final SimulatorProperties simulatorProperties;
+    private final AwsProperties awsProperties;
+    private final ObjectProvider<CloudTrailPublisher> cloudTrail;
     private final AtomicReference<SlowStats> slowStats =
             new AtomicReference<>(new SlowStats(Instant.EPOCH, 0, 0, List.of(), List.of()));
     private final AtomicLong openAlertsGauge = new AtomicLong();
@@ -59,7 +64,11 @@ public class DashboardStatsService {
                                  DashboardSocketHandler socket,
                                  DetectionEngine engine,
                                  SimulatorProperties simulatorProperties,
+                                 AwsProperties awsProperties,
+                                 ObjectProvider<CloudTrailPublisher> cloudTrail,
                                  MeterRegistry meters) {
+        this.awsProperties = awsProperties;
+        this.cloudTrail = cloudTrail;
         this.state = state;
         this.alertRepository = alertRepository;
         this.eventRepository = eventRepository;
@@ -100,6 +109,14 @@ public class DashboardStatsService {
         health.put("simulatorEnabled", simulatorProperties.enabled());
         health.put("simulatedEventsPerSecond", simulatorProperties.eventsPerSecond());
         health.put("socketMessagesSent", socket.messagesSent());
+        health.put("source", awsProperties.enabled() ? "aws-" + awsProperties.mode().name().toLowerCase() : "simulator");
+        CloudTrailPublisher publisher = cloudTrail.getIfAvailable();
+        if (publisher != null) {
+            Instant lastEvent = publisher.lastEventTime();
+            health.put("cloudTrailEventsPublished", (long) publisher.publishedCount());
+            // How stale the newest CloudTrail record is; delivery alone adds minutes, so this is not an error signal.
+            health.put("cloudTrailLagSeconds", lastEvent == null ? null : Duration.between(lastEvent, now).getSeconds());
+        }
 
         return new StatsSnapshot(
                 now,

@@ -25,9 +25,41 @@ them over WebSocket the moment they are raised.
      Security dashboard  +  Datadog / Prometheus metrics
 ```
 
-No AWS or Azure account is needed. A built-in simulator produces a realistic background of cloud
+No cloud account is needed to try it. A built-in simulator produces a realistic background of cloud
 activity and injects scripted attacks into it, so the pipeline always has something real to detect.
-Point Kafka at a genuine CloudTrail feed and turn the simulator off; nothing downstream changes.
+To analyse a real AWS account instead, turn the simulator off and enable the CloudTrail ingest below;
+nothing downstream changes.
+
+## Real CloudTrail ingest
+
+Credentials come from the AWS default provider chain (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`,
+`AWS_PROFILE`, SSO, or an instance role). Never put keys in `application.yml`.
+
+**Quick start (`LOOKUP`)**: polls the CloudTrail API; management events, last 90 days, throttled.
+Needs only `cloudtrail:LookupEvents`.
+
+```bash
+export AWS_REGION=us-east-1 AWS_PROFILE=my-profile
+java -jar target/cloud-security-analyzer-1.0.0.jar --spring.profiles.active=aws
+```
+
+The `aws` profile turns the simulator off and the ingest on. The first start backfills CloudTrail's
+full 90 days (`CLOUDSEC_AWS_LOOKBACK`); the read position is then checkpointed in PostgreSQL per
+account and region, so later starts resume where the last one stopped instead of raising the same
+alerts again. The analyzer's own `LookupEvents` polls are filtered out of the feed.
+
+**Production (`S3_SQS`)**: a multi-region trail delivers to S3, bucket `ObjectCreated` notifications
+(prefix `AWSLogs/`) go to an SQS queue, and the analyzer reads each file. Needs `s3:GetObject` on the
+bucket and `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the queue.
+
+```bash
+SIMULATOR_ENABLED=false CLOUDSEC_AWS_ENABLED=true CLOUDSEC_AWS_MODE=S3_SQS \
+CLOUDSEC_AWS_QUEUE_URL=https://sqs.us-east-1.amazonaws.com/123456789012/cloudtrail-events \
+java -jar target/cloud-security-analyzer-1.0.0.jar
+```
+
+CloudTrail itself delivers events with a delay (minutes via the API, up to ~15 via S3), so alerts
+trail the activity by that much.
 
 ## Run it
 
@@ -148,6 +180,11 @@ Everything below is overridable through `application.yml` or the environment.
 | `SIMULATOR_ENABLED` | `true` | Set `false` to read a real audit feed |
 | `SIMULATOR_EPS` | `6` | Baseline events per second |
 | `SIMULATOR_ATTACK_INTERVAL` | `45` | Seconds between random attack injections |
+| `CLOUDSEC_AWS_ENABLED` | `false` | Read real CloudTrail events |
+| `AWS_REGION` | `us-east-1` | Region of the trail / queue |
+| `CLOUDSEC_AWS_MODE` | `LOOKUP` | `LOOKUP` or `S3_SQS` |
+| `CLOUDSEC_AWS_POLL_INTERVAL` / `CLOUDSEC_AWS_LOOKBACK` | `30s` / `15m` | `LOOKUP` only |
+| `CLOUDSEC_AWS_QUEUE_URL` | empty | Required for `S3_SQS` |
 | `DATADOG_ENABLED` / `DATADOG_API_KEY` | `false` / empty | |
 | `cloudsec.detection.*` | see `application.yml` | Every rule threshold and window |
 | `cloudsec.detection.persist-events` | `true` | Turn off to skip the audit archive |

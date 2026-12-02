@@ -1,4 +1,4 @@
-import type { AlertStatus, AlertView, EventView, Scenario, StatsSnapshot } from './types';
+import type { AlertStatus, AlertView, EventView, RuleInfo, Scenario, StatsSnapshot } from './types';
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { headers: { Accept: 'application/json' } });
@@ -17,6 +17,8 @@ export const api = {
   stats: () => getJson<StatsSnapshot>('/api/stats'),
 
   scenarios: () => getJson<Scenario[]>('/api/simulator/scenarios'),
+
+  rules: () => getJson<RuleInfo[]>('/api/rules'),
 
   async setAlertStatus(id: string, status: AlertStatus): Promise<AlertView> {
     const response = await fetch(`/api/alerts/${id}/status?status=${status}`, { method: 'POST' });

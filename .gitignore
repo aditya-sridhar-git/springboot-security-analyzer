@@ -5,6 +5,17 @@ target/
 .vscode/
 .DS_Store
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.tfvars
+*.tfstate*
+application-local.yml
+application-secrets.yml
 frontend/node/
 frontend/node_modules/
 frontend/dist/

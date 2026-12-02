@@ -38,7 +38,8 @@ services:
     environment:
       POSTGRES_DB: cloudsec
       POSTGRES_USER: cloudsec
-      POSTGRES_PASSWORD: cloudsec
+      # Throwaway local default. Set POSTGRES_PASSWORD anywhere that isn't a dev machine.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cloudsec}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:

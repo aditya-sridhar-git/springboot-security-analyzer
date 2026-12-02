@@ -34,11 +34,11 @@ export function Sparkline({ timeline }: Props) {
       >
         {timeline.length > 0 && (
           <>
-            <path d={`${line} L${WIDTH},${BASELINE} L0,${BASELINE} Z`} fill="rgba(74,127,168,0.16)" />
+            <path d={`${line} L${WIDTH},${BASELINE} L0,${BASELINE} Z`} fill="rgba(79,70,229,0.10)" />
             <path
               d={line}
               fill="none"
-              stroke="var(--sev-info)"
+              stroke="var(--accent)"
               strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
             />

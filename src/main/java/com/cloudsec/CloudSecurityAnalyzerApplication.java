@@ -1,6 +1,7 @@
 package com.cloudsec;
 
 import com.cloudsec.config.AnalyzerProperties;
+import com.cloudsec.config.AwsProperties;
 import com.cloudsec.config.DetectionProperties;
 import com.cloudsec.config.SimulatorProperties;
 import org.springframework.boot.SpringApplication;
@@ -15,7 +16,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  * </pre>
  */
 @SpringBootApplication
-@EnableConfigurationProperties({AnalyzerProperties.class, DetectionProperties.class, SimulatorProperties.class})
+@EnableConfigurationProperties({AnalyzerProperties.class, DetectionProperties.class, SimulatorProperties.class,
+        AwsProperties.class})
 public class CloudSecurityAnalyzerApplication {
 
     public static void main(String[] args) {
